@@ -99,4 +99,14 @@ Model grouping uses a bundled lookup and deterministic fallback. Segments use qu
 
 For the folder structure, data methods, refresh commands, configuration, and Python/frontend/browser test commands, see [Data and Development](docs/DATA_AND_DEVELOPMENT.md).
 
+### Benchmarking the nearby-station search
+
+With the backend dependencies installed, run from the repository root:
+
+```bash
+python scripts/benchmark_nearby.py
+```
+
+The script loads the bundled 80,203-station snapshot and times the `/api/stations/nearby` search (`stations_nearby`, called directly without HTTP) against a plain Python loop that computes the same haversine distances one station at a time. It generates queries near random stations with a fixed seed (mixed 5/25/100 km radii, some DC-fast-only). Before timing, it checks that both versions return the same station records and distances. It then runs 3 untimed warm-up queries per version, times 30 queries, and prints each version's median time and the speedup. Options: `--queries` (minimum 20), `--warmup`, and `--seed`. Results depend on the machine. Both timings include building the JSON-ready response.
+
 The stack includes Python, pandas, NumPy, FastAPI, React, Vite, Zustand, Plotly, Leaflet, Docker, and Railway.
