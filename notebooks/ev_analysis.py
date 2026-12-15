@@ -9,7 +9,7 @@ Usage:
     run_full_pipeline(data)
 """
 
-# ── Imports ───────────────────────────────────────────────────────────────────
+# Imports
 from __future__ import annotations
 
 import glob
@@ -28,7 +28,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
 
 
-# ── Constants ─────────────────────────────────────────────────────────────────
+# Constants
 PALETTE = ["#2E86AB", "#A23B72", "#F18F01", "#C73E1D", "#06A77D", "#8B4513"]
 
 # Anchor all paths to the project root (parent of whichever directory this
@@ -50,7 +50,7 @@ plt.rcParams.update({"figure.figsize": (12, 8), "font.size": 10})
 sns.set_style("whitegrid")
 
 
-# ── Data container ────────────────────────────────────────────────────────────
+# Data container
 @dataclass
 class EVDataset:
     """Holds the three core DataFrames throughout the pipeline."""
@@ -61,7 +61,7 @@ class EVDataset:
     sales_source: str = "unknown"
 
 
-# ── Shared utilities ──────────────────────────────────────────────────────────
+# Shared utilities
 def _latest_file(directory: str, pattern: str) -> str:
     """Return the most recently created file matching *directory/pattern*."""
     matches = sorted(glob.glob(os.path.join(directory, pattern)))
@@ -91,7 +91,7 @@ def _section(title: str) -> None:
     print(f"\n{'=' * 60}\n  {title}\n{'=' * 60}")
 
 
-# ── 1. Data loading ───────────────────────────────────────────────────────────
+# 1. Data loading
 def _make_synthetic_sales() -> pd.DataFrame:
     """
     Generate a plausible monthly US EV sales time series (2019–present).
@@ -116,7 +116,6 @@ def _make_synthetic_sales() -> pd.DataFrame:
             }
         )
     df = pd.DataFrame(rows)
-    # Save so subsequent runs reload instead of regenerating
     return df
 
 
@@ -155,7 +154,7 @@ def load_datasets(raw_dir: str = "data/raw", *, allow_synthetic_sales: bool = Fa
     return EVDataset(**frames, sales_source=source)
 
 
-# ── 2. Data preparation ───────────────────────────────────────────────────────
+# 2. Data preparation
 def prepare_sales(sales: pd.DataFrame) -> pd.DataFrame:
     """Parse dates, add year/month columns, drop the incomplete current year."""
     df = sales.copy()
@@ -170,7 +169,7 @@ def prepare_sales(sales: pd.DataFrame) -> pd.DataFrame:
     return df.sort_values("date").reset_index(drop=True)
 
 
-# ── 3. Analysis functions (return data, never plot) ───────────────────────────
+# 3. Analysis functions (return data, never plot)
 def analyze_efficiency(vehicles: pd.DataFrame) -> dict:
     """
     Compute efficiency statistics and correlations.
@@ -354,7 +353,7 @@ def forecast_sales(sales: pd.DataFrame, periods: int = 12) -> dict:
     }
 
 
-# ── 4. Plot functions (consume analysis dicts, produce figures) ───────────────
+# 4. Plot functions (consume analysis dicts, produce figures)
 def plot_efficiency(vehicles: pd.DataFrame, results: dict) -> None:
     """Four-panel efficiency overview."""
     _section("PLOTTING – Efficiency")
@@ -719,7 +718,7 @@ def plot_segmentation(vehicles: pd.DataFrame, k: int) -> None:
     plt.show()
 
 
-# ── 5. Reporting ──────────────────────────────────────────────────────────────
+# 5. Reporting
 def print_summary(data: EVDataset, growth: dict, mfr_trends: pd.DataFrame, k: int) -> None:
     """Print a concise executive summary to stdout."""
     _section("EXECUTIVE SUMMARY")
@@ -782,7 +781,7 @@ def export_results(data: EVDataset, seg_stats: list | None = None) -> None:
             )
 
 
-# ── 6. Pipeline orchestrator ──────────────────────────────────────────────────
+# 6. Pipeline orchestrator
 def run_full_pipeline(data: EVDataset) -> None:
     """
     Run every analysis and plot in order.
@@ -824,7 +823,7 @@ def run_full_pipeline(data: EVDataset) -> None:
     export_results(data, seg_stats_cache)
 
 
-# ── Entry point ───────────────────────────────────────────────────────────────
+# Entry point
 if __name__ == "__main__":
     import argparse
 
